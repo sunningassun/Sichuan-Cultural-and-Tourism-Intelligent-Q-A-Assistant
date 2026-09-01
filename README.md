@@ -115,14 +115,14 @@
 
 ```plaintext
 sichuan-travel-ai/
-├── amap_webservice/        # 高德地图Node桥接核心【必须上传】
+├── amap_webservice/        # 高德地图Node桥接核心
 │   ├── scripts/            # 业务脚本核心
 │   │   ├── poi-search.js   # 景点/美食/酒店POI检索
 │   │   ├── route-planning.js # 多模式路线规划核心逻辑
 │   │   └── travel-planner.js # 智能文旅行程生成
 │   ├── package.json        # Node依赖版本锁定
 │   └── package-lock.json
-├── backend/                # Python后端核心业务代码【必须上传】
+├── backend/                # Python后端核心业务代码
 │   ├── config.py           # 全局参数统一配置（模型路径、检索权重、数据库、API密钥）
 │   ├── database.py         # 数据库初始化、会话/消息CRUD、路线上下文持久化
 │   ├── local_llm.py        # 模型加载、LoRA权重适配、异步推理、提示词构建
@@ -133,10 +133,8 @@ sichuan-travel-ai/
 │   ├── models.py           # Pydantic数据模型、接口请求响应规范定义
 │   ├── utils.py            # 通用工具函数、数据清洗、格式转换
 │   └── main.py             # 项目入口、路由注册、意图识别、业务逻辑调度
-├── frontend/               # 前端静态页面【必须上传】
-├── static/                 # 图片等静态资源【必须上传】
-├── my_model/               # 本地Embedding向量模型【禁止上传】
-├── .env                    # 私密配置、密钥、密码【禁止上传】
+├── frontend/               # 前端静态页面
+├── static/                 # 图片等静态资源
 ├── .gitignore              # Git忽略规则配置
 └── README.md               # 项目说明文档
     
