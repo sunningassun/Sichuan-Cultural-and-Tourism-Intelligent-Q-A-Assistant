@@ -63,3 +63,12 @@ def extract_places_from_query(query: str) -> list:
         if p not in unique:
             unique.append(p)
     return unique
+
+
+
+def canonicalize_address(name: str) -> str:
+    """地名规范化：返回高德能识别的标准名称"""
+    for standard, aliases in STANDARD_PLACES.items():
+        if name in aliases:
+            return PLACE_MAPPING.get(standard, standard)
+    return name

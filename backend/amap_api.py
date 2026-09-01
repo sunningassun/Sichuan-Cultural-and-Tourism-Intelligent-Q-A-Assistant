@@ -62,3 +62,10 @@ def get_weather(city: str):
     except Exception as e:
         print(f"天气失败: {e}")
     return "获取失败"
+
+def extract_city(query: str, default: str = "成都") -> str:
+    from .place_config import CITY_KEYWORDS
+    for city in CITY_KEYWORDS:
+        if city in query:
+            return city
+    return default

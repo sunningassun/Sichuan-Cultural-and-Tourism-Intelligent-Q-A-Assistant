@@ -136,10 +136,27 @@ async def generate_response(
                     use_cache=True,
                     num_beams=1
                 )
-        # 解码输出（仅新生成的 token）
+        # 计算生成的 token 数量
+        output_tokens = outputs[0][inputs.input_ids.shape[1]:].shape[0]
         generated = outputs[0][inputs.input_ids.shape[1]:].cpu()
         answer = tokenizer.decode(generated, skip_special_tokens=True)
-        return answer.strip(), time.time() - start
+        return answer.strip(), time.time() - start, output_tokens
+
+    async def generate_response(
+            messages,
+            temperature=0.7,
+            max_new_tokens=1024,
+            top_p=0.9
+    ):
+        """
+        异步生成回复，返回 (answer_text, elapsed_time_seconds, output_tokens)
+        """
+        model, tokenizer = load_model()
+        prompt = build_prompt(messages)
+        inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
+
+        loop = asyncio.get_event_loop()
+        return await loop.run_in_executor(None, _sync_infer)
 
     loop = asyncio.get_event_loop()
     return await loop.run_in_executor(None, _sync_infer)

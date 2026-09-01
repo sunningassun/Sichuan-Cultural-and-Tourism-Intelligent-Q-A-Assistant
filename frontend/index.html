@@ -98,10 +98,10 @@
             padding: 6px 18px;
             border-radius: 40px;
             align-items: center;
+            flex-wrap: wrap;
         }
         .config-item { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
-        .config-item input {
-            width: 65px;
+        .config-item input, .config-item select {
             padding: 4px 8px;
             border-radius: 20px;
             border: none;
@@ -118,7 +118,6 @@
             color: #2c3e2f;
             font-weight: bold;
         }
-        .rag-toggle input { width: auto; margin-left: 5px; transform: scale(1.1); cursor: pointer; }
         .btn-clear {
             background: rgba(255,255,255,0.2);
             border: none;
@@ -135,12 +134,23 @@
             border-radius: 40px;
             cursor: pointer;
             font-weight: bold;
-            transition: all 0.2s ease;
         }
-        .btn-guide:hover {
-            background: #e67e22;
-            transform: scale(1.02);
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255,255,255,0.15);
+            padding: 6px 18px;
+            border-radius: 40px;
+        }
+        .logout-btn {
+            background: rgba(0,0,0,0.3);
+            border: none;
             color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
         }
         .messages-area {
             flex: 1;
@@ -184,6 +194,24 @@
             border-bottom-left-radius: 4px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
+        .bubble img {
+            max-width: 200px;
+            max-height: 150px;
+            border-radius: 8px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+        }
+        .file-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,0,0,0.08);
+            padding: 6px 12px;
+            border-radius: 20px;
+            margin-top: 8px;
+            font-size: 0.85rem;
+        }
+        .user .file-card { background: rgba(255,255,255,0.2); }
         .timestamp { font-size: 0.7rem; margin-top: 6px; opacity: 0.6; text-align: right; }
         .retrieved-note {
             font-size: 0.7rem;
@@ -205,16 +233,31 @@
             align-items: center;
             gap: 4px;
         }
+        .speak-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 20px;
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #2c7da0;
+            transition: background 0.2s;
+        }
+        .speak-btn:hover { background: rgba(44, 125, 160, 0.1); }
+        .speak-btn.playing { color: #e74c3c; }
         .input-area {
             background: white;
             padding: 18px 24px;
             border-top: 1px solid #e2e8f0;
             display: flex;
-            gap: 12px;
-            align-items: flex-end;
+            flex-direction: column;
+            gap: 8px;
         }
         .input-wrapper {
-            flex: 1;
             display: flex;
             gap: 12px;
             background: #f1f5f9;
@@ -232,6 +275,39 @@
             font-size: 0.95rem;
             max-height: 120px;
             outline: none;
+        }
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+        .icon-btn:hover { background: rgba(0,0,0,0.1); }
+        .mic-recording {
+            background-color: #e74c3c !important;
+            color: white;
+            box-shadow: 0 0 8px rgba(231,76,60,0.6);
+        }
+        .preview-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 24px;
+            margin-right: 24px;
+            background: #eef2f5;
+            padding: 6px 12px;
+            border-radius: 30px;
+            margin-top: 4px;
+        }
+        .preview-area img {
+            max-height: 60px;
+            border-radius: 8px;
+        }
+        .preview-area .file-preview-icon {
+            font-size: 1.4rem;
         }
         button {
             background: #2c7da0;
@@ -271,17 +347,26 @@
     <div class="chat-header">
         <div class="title">
             <h1>🧳 旅行助手 · 智能Agent</h1>
-            <p>基于 Qwen2.5-3B + 高德地图实时数据</p>
+            <p>支持多模态图片识别 + 模型选择 | 语音输入/朗读 | 文件上传</p>
         </div>
         <div class="config-bar">
             <div class="config-item">🌡️ <input type="number" id="temperature" step="0.1" value="0.7" min="0.1" max="1.5"></div>
             <div class="config-item">📏 <input type="number" id="maxTokens" value="2048" step="256" min="128" max="4096"></div>
+            <div class="config-item">🤖 模型
+                <select id="modelSelect">
+                    <option value="local">本地 Qwen2.5-3B</option>
+                    <option value="siliconflow">硅基流动 Deepseek-V4</option>
+                </select>
+            </div>
             <div class="rag-toggle">
                 📚 RAG检索 <input type="checkbox" id="ragCheckbox" checked>
             </div>
             <button class="btn-clear" id="clearBtn">🗑️ 清空</button>
-            <!-- 景点导览按钮：连接到welcome.html -->
             <button class="btn-guide" id="gotoWelcomeBtn">🏔️ 景点导览</button>
+        </div>
+        <div class="user-info">
+            <span id="userNameDisplay" style="font-size:0.9rem;"></span>
+            <button class="logout-btn" id="logoutBtn">退出</button>
         </div>
     </div>
     <div class="messages-area" id="messagesArea">
@@ -290,24 +375,59 @@
             <div class="bubble">
                 嗨！我是你的旅行智能助手 🌏<br>
                 我可以帮你查询天气、推荐酒店、规划路线、推荐景点。<br>
-                有什么旅行问题尽管问我吧！
+                你也可以上传图片/文档，我会识别内容并回答相关问题。<br>
+                点击麦克风 🎤 语音输入，点击回复旁的🔊按钮可朗读。
                 <div class="timestamp">刚刚</div>
             </div>
         </div>
     </div>
     <div class="input-area">
         <div class="input-wrapper">
-            <textarea id="messageInput" placeholder="例如：我明天准备去都江堰，天气怎么样，有哪些酒店，怎么去，有什么景点" rows="1"></textarea>
+            <textarea id="messageInput" placeholder="输入问题，或上传图片/文档让助手识别..." rows="1"></textarea>
+            <button class="icon-btn" id="imageUploadBtn" title="上传图片">🖼️</button>
+            <button class="icon-btn" id="uploadFileBtn" title="上传文档">📄</button>
+            <button class="icon-btn" id="micBtn" title="语音输入">🎤</button>
+            <button class="icon-btn" id="clearFileContextBtn" title="清除文件">🗑️📄</button>
+        </div>
+        <!-- 图片预览区域 -->
+        <div id="imagePreviewArea" class="preview-area" style="display: none;">
+            <img id="imagePreviewImg" alt="预览">
+            <button id="removeImageBtn" style="background: #e74c3c; padding: 4px 12px;">✖️ 移除</button>
+        </div>
+        <!-- 文件预览区域 -->
+        <div id="filePreviewArea" class="preview-area" style="display: none;">
+            <span class="file-preview-icon">📄</span>
+            <span id="filePreviewName"></span>
+            <button id="removeFileBtn" style="background: #e74c3c; padding: 4px 12px;">✖️ 移除</button>
         </div>
         <button id="sendBtn">发送 ✈️</button>
     </div>
 </div>
+
 <script>
+    // ---------- 全局变量 ----------
     let messages = [];
     let isLoading = false;
     let currentSessionId = null;
     let sessions = [];
+    let fileContext = null;          // { filename, content }
+    let currentImageBase64 = null;   // 当前待发送的图片 base64
 
+    // 认证
+    function getUserToken() { return localStorage.getItem('user_token'); }
+    function getUsername() { return localStorage.getItem('username'); }
+    function isLoggedIn() { return !!getUserToken(); }
+    function logout() {
+        localStorage.removeItem('user_token');
+        localStorage.removeItem('user_id');
+        localStorage.removeItem('username');
+        window.location.href = '/login';
+    }
+    if (!isLoggedIn()) window.location.href = '/login';
+    document.getElementById('userNameDisplay').innerText = `欢迎，${getUsername()}`;
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+
+    // DOM 元素
     const messagesArea = document.getElementById('messagesArea');
     const messageInput = document.getElementById('messageInput');
     const sendBtn = document.getElementById('sendBtn');
@@ -317,25 +437,49 @@
     const tempInput = document.getElementById('temperature');
     const maxTokenInput = document.getElementById('maxTokens');
     const ragCheckbox = document.getElementById('ragCheckbox');
+    const modelSelect = document.getElementById('modelSelect');
     const gotoWelcomeBtn = document.getElementById('gotoWelcomeBtn');
+    const uploadFileBtn = document.getElementById('uploadFileBtn');
+    const clearFileContextBtn = document.getElementById('clearFileContextBtn');
+    const micBtn = document.getElementById('micBtn');
+    const imageUploadBtn = document.getElementById('imageUploadBtn');
+    const imagePreviewArea = document.getElementById('imagePreviewArea');
+    const imagePreviewImg = document.getElementById('imagePreviewImg');
+    const removeImageBtn = document.getElementById('removeImageBtn');
+    // 文件预览相关
+    const filePreviewArea = document.getElementById('filePreviewArea');
+    const filePreviewName = document.getElementById('filePreviewName');
+    const removeFileBtn = document.getElementById('removeFileBtn');
 
-    // 景点导览：正确连接到同目录下的welcome.html，实现双页面互联
-    if (gotoWelcomeBtn) {
-        gotoWelcomeBtn.addEventListener('click', () => {
-            window.location.href = 'welcome';
-        });
+    gotoWelcomeBtn?.addEventListener('click', () => window.location.href = 'welcome');
+
+    function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2); }
+
+    // 显示文件预览
+    function showFilePreview(filename) {
+        filePreviewName.innerText = filename;
+        filePreviewArea.style.display = 'flex';
+    }
+    function hideFilePreview() {
+        filePreviewArea.style.display = 'none';
+        filePreviewName.innerText = '';
     }
 
-    function generateId() {
-        return Date.now().toString(36) + Math.random().toString(36).substr(2);
+    // 清除文件上下文及预览
+    function clearFileContext() {
+        fileContext = null;
+        hideFilePreview();
     }
 
+    // 会话管理
     async function loadSessions() {
-        const res = await fetch('/sessions');
+        const headers = {};
+        const token = getUserToken();
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        const res = await fetch('/sessions', { headers });
         sessions = await res.json();
         renderSessions();
     }
-
     function renderSessions() {
         sessionsListDiv.innerHTML = '';
         sessions.forEach(sess => {
@@ -350,9 +494,16 @@
             sessionsListDiv.appendChild(div);
         });
     }
-
     async function switchSession(sessionId) {
         if (currentSessionId === sessionId) return;
+        // 切换会话时清除文件上下文和预览
+        clearFileContext();
+        currentImageBase64 = null;
+        imagePreviewArea.style.display = 'none';
+        if (fileContext) {
+            fileContext = null;
+            addAssistantMessage("🔄 已切换会话，自动清除上传的文件上下文。", null, false);
+        }
         currentSessionId = sessionId;
         const res = await fetch(`/sessions/${sessionId}/messages`);
         const msgs = await res.json();
@@ -361,31 +512,76 @@
         renderMessages();
         renderSessions();
     }
-
     async function deleteSession(sessionId) {
         if (!confirm('删除后无法恢复，确定删除吗？')) return;
         await fetch(`/sessions/${sessionId}`, { method: 'DELETE' });
         if (currentSessionId === sessionId) await createNewSession();
         else await loadSessions();
     }
-
     async function createNewSession() {
         const newId = generateId();
-        await fetch(`/sessions/${newId}?title=新对话`, { method: 'POST' });
+        const token = getUserToken();
+        const url = `/sessions/${newId}?title=新对话`;
+        const options = { method: 'POST' };
+        if (token) options.headers = { 'Authorization': `Bearer ${token}` };
+        await fetch(url, options);
+        // 新建会话时清除文件上下文
+        clearFileContext();
+        currentImageBase64 = null;
+        imagePreviewArea.style.display = 'none';
         await switchSession(newId);
         await loadSessions();
     }
 
+    // 辅助函数
     function escapeHtml(text) {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
     }
 
+    // 语音合成
+    let currentUtterance = null;
+    let currentSpeakingBtn = null;
+    function speakText(text, buttonElement) {
+        if (window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+            if (currentSpeakingBtn) {
+                currentSpeakingBtn.classList.remove('playing');
+                currentSpeakingBtn.innerHTML = '🔊';
+            }
+        }
+        if (!buttonElement) return;
+        if (currentUtterance && currentSpeakingBtn === buttonElement) {
+            currentUtterance = null;
+            currentSpeakingBtn = null;
+            buttonElement.classList.remove('playing');
+            buttonElement.innerHTML = '🔊';
+            return;
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'zh-CN';
+        utterance.rate = 0.9;
+        utterance.onend = () => {
+            if (currentSpeakingBtn) {
+                currentSpeakingBtn.classList.remove('playing');
+                currentSpeakingBtn.innerHTML = '🔊';
+            }
+            currentUtterance = null;
+            currentSpeakingBtn = null;
+        };
+        currentUtterance = utterance;
+        currentSpeakingBtn = buttonElement;
+        buttonElement.classList.add('playing');
+        buttonElement.innerHTML = '⏹️';
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // 渲染消息（支持图片、文件显示）
     function renderMessages() {
         const displayMessages = messages.filter(m => m.role !== 'system');
         messagesArea.innerHTML = '';
-        displayMessages.forEach(msg => {
+        displayMessages.forEach((msg, idx) => {
             const messageDiv = document.createElement('div');
             messageDiv.className = `message ${msg.role}`;
             const avatar = document.createElement('div');
@@ -393,22 +589,61 @@
             avatar.textContent = msg.role === 'user' ? '👤' : '🧳';
             const bubble = document.createElement('div');
             bubble.className = 'bubble';
-            let contentHtml = `<div>${escapeHtml(msg.content)}</div><div class="timestamp">${new Date().toLocaleTimeString()}</div>`;
-            if (msg.retrieved && msg.retrieved.length > 0) {
+
+            let contentHtml = '';
+            if (msg.role === 'assistant') {
+                contentHtml = `<div>${msg.content}</div>`;
+            } else {
+                contentHtml = `<div>${escapeHtml(msg.content)}</div>`;
+            }
+
+            // 显示图片
+            if (msg.image) {
+                contentHtml += `<div><img src="data:image/jpeg;base64,${msg.image}" alt="用户上传图片"></div>`;
+            }
+            // 显示文件卡片
+            if (msg.fileName) {
+                contentHtml += `<div class="file-card">📄 ${escapeHtml(msg.fileName)}</div>`;
+            }
+            contentHtml += `<div class="timestamp">${new Date().toLocaleTimeString()}</div>`;
+            if (msg.retrieved && msg.retrieved.length) {
                 contentHtml += `<div class="retrieved-note">📖 参考了 ${msg.retrieved.length} 条旅游知识</div>`;
             }
             if (msg.amapCalled) {
                 contentHtml += `<div class="amap-badge">📍 高德实时数据</div>`;
+            }
+            if (msg.role === 'assistant') {
+                contentHtml += `<div><button class="speak-btn" data-msg-idx="${idx}">🔊 朗读</button></div>`;
             }
             bubble.innerHTML = contentHtml;
             messageDiv.appendChild(avatar);
             messageDiv.appendChild(bubble);
             messagesArea.appendChild(messageDiv);
         });
+        document.querySelectorAll('.speak-btn').forEach(btn => {
+            btn.removeEventListener('click', handleSpeak);
+            btn.addEventListener('click', handleSpeak);
+        });
         messagesArea.scrollTop = messagesArea.scrollHeight;
     }
 
-    function addUserMessage(content) { messages.push({ role: "user", content }); renderMessages(); }
+    function handleSpeak(e) {
+        const btn = e.currentTarget;
+        const msgIdx = btn.getAttribute('data-msg-idx');
+        if (msgIdx !== null) {
+            const msgs = messages.filter(m => m.role !== 'system');
+            const msg = msgs[parseInt(msgIdx)];
+            if (msg && msg.content) speakText(msg.content, btn);
+        }
+    }
+
+    function addUserMessage(content, imageBase64 = null, fileName = null) {
+        const msg = { role: "user", content };
+        if (imageBase64) msg.image = imageBase64;
+        if (fileName) msg.fileName = fileName;
+        messages.push(msg);
+        renderMessages();
+    }
     function addAssistantMessage(content, retrieved = null, amapCalled = false) {
         const msg = { role: "assistant", content };
         if (retrieved) msg.retrieved = retrieved;
@@ -416,24 +651,141 @@
         messages.push(msg);
         renderMessages();
     }
-    function setLoading(loading) { isLoading = loading; sendBtn.disabled = loading; messageInput.disabled = loading; sendBtn.innerHTML = loading ? '<span class="loading"></span> 思考中...' : '发送 ✈️'; }
+    function setLoading(loading) {
+        isLoading = loading;
+        sendBtn.disabled = loading;
+        messageInput.disabled = loading;
+        sendBtn.innerHTML = loading ? '<span class="loading"></span> 思考中...' : '发送 ✈️';
+    }
 
+    // 图片上传
+    imageUploadBtn.addEventListener('click', () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/jpeg,image/png,image/jpg';
+        input.onchange = async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const fullBase64 = evt.target.result;
+                const pureBase64 = fullBase64.split(',')[1];
+                currentImageBase64 = pureBase64;
+                imagePreviewImg.src = fullBase64;
+                imagePreviewArea.style.display = 'flex';
+            };
+            reader.readAsDataURL(file);
+        };
+        input.click();
+    });
+    removeImageBtn.addEventListener('click', () => {
+        currentImageBase64 = null;
+        imagePreviewArea.style.display = 'none';
+        imagePreviewImg.src = '';
+    });
+
+    // 文件上传（显示预览，保存内容）
+    uploadFileBtn.addEventListener('click', async () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.pdf,.docx,.txt';
+        input.onchange = async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('file', file);
+            try {
+                const res = await fetch('/upload-doc', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (res.ok) {
+                    fileContext = { filename: data.filename, content: data.content };
+                    showFilePreview(data.filename);
+                } else {
+                    alert(data.detail);
+                }
+            } catch (err) {
+                alert('上传失败：' + err.message);
+            }
+        };
+        input.click();
+    });
+
+    // 清除文件（按钮）
+    clearFileContextBtn.addEventListener('click', () => {
+    });
+    // 文件预览区域的移除按钮
+    removeFileBtn.addEventListener('click', () => {
+        clearFileContext();
+    });
+
+    // 语音识别
+    let recognition = null;
+    let isListening = false;
+    if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+        const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognitionAPI();
+        recognition.lang = 'zh-CN';
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.onstart = () => { isListening = true; micBtn.classList.add('mic-recording'); micBtn.title = '录音中… 点击停止'; };
+        recognition.onend = () => { isListening = false; micBtn.classList.remove('mic-recording'); micBtn.title = '语音输入'; };
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            if (transcript && transcript.trim()) {
+                const currentText = messageInput.value;
+                messageInput.value = currentText ? currentText + ' ' + transcript : transcript;
+                messageInput.dispatchEvent(new Event('input', { bubbles: true }));
+                messageInput.focus();
+            }
+        };
+        recognition.onerror = (event) => {
+            console.error(event.error);
+            addAssistantMessage(`🎤 语音识别错误: ${event.error}`, null, false);
+            micBtn.classList.remove('mic-recording');
+            isListening = false;
+        };
+        micBtn.addEventListener('click', () => {
+            if (isListening) recognition.stop();
+            else recognition.start();
+        });
+    } else {
+        micBtn.disabled = true;
+        micBtn.title = '浏览器不支持语音识别';
+        micBtn.style.opacity = '0.5';
+    }
+
+    // 发送消息
     async function sendMessage() {
         if (isLoading) return;
         const userText = messageInput.value.trim();
-        if (!userText) return;
+        if (!userText && !currentImageBase64 && !fileContext) return;
+        const finalText = userText || (fileContext ? "请根据上传的文件回答" : "请描述这张图片");
         messageInput.value = '';
         messageInput.style.height = 'auto';
         if (!currentSessionId) await createNewSession();
-        addUserMessage(userText);
+
+        // 显示用户消息（带图片/文件标记）
+        addUserMessage(finalText, currentImageBase64, fileContext ? fileContext.filename : null);
+
         const requestBody = {
             session_id: currentSessionId,
-            messages: messages,
+            messages: messages.slice(),
+            user_token: getUserToken(),
             temperature: parseFloat(tempInput.value),
             max_tokens: parseInt(maxTokenInput.value),
             retrieval_mode: ragCheckbox.checked ? "hybrid" : "none",
-            top_k: 5
+            top_k: 5,
+            doc_content: fileContext ? fileContext.content : null,
+            image_base64: currentImageBase64 || null,
+            model_provider: modelSelect.value
         };
+
+        // 清除图片和文件预览及上下文（发送后不再保留）
+        currentImageBase64 = null;
+        imagePreviewArea.style.display = 'none';
+        imagePreviewImg.src = '';
+        clearFileContext();  // 清除文件上下文和预览
+
         setLoading(true);
         try {
             const response = await fetch('/chat', {
@@ -456,22 +808,16 @@
     async function clearChat() {
         if (currentSessionId) await deleteSession(currentSessionId);
         else await createNewSession();
+        clearFileContext();
+        currentImageBase64 = null;
+        imagePreviewArea.style.display = 'none';
     }
 
-    function autoResize() {
-        this.style.height = 'auto';
-        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
-    }
-
+    function autoResize() { this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight, 120) + 'px'; }
     sendBtn.addEventListener('click', sendMessage);
     newChatBtn.addEventListener('click', createNewSession);
     clearBtn.addEventListener('click', clearChat);
-    messageInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            sendMessage();
-        }
-    });
+    messageInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
     messageInput.addEventListener('input', autoResize);
     window.addEventListener('load', async () => {
         await loadSessions();
